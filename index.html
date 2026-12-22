@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Dancing+Script:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 40px 16px;
+  font-family: "Caveat", cursive;
+  color: #8a3b55;
+  /* pink gingham */
+  background-color: #ffe4ec;
+  background-image:
+    linear-gradient(90deg, rgba(255, 143, 177, 0.25) 50%, transparent 50%),
+    linear-gradient(rgba(255, 143, 177, 0.25) 50%, transparent 50%);
+  background-size: 48px 48px;
+}
+
+.cover,
+.book {
+  position: relative;
+  width: min(440px, 100%);
+  background: #fffafb;
+  border: 3px dashed #f4a6bd;
+  border-radius: 24px;
+  box-shadow: 0 0 0 10px #ffd1dc, 0 20px 40px rgba(138, 59, 85, 0.25);
+  padding: 40px 24px 24px;
+  text-align: center;
+}
+
+.cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.bow {
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 52px;
+}
+
+.cat-img {
+  width: 200px;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 6px solid #ffd1dc;
+}
+
+.title {
+  font-family: "Dancing Script", cursive;
+  font-size: 2rem;
+  color: #d6527a;
+}
+
+.hint { font-size: 1.5rem; animation: pulse 1.5s infinite; }
+
+.page {
+  min-height: 430px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  animation: flip 0.5s ease;
+}
+
+.polaroid {
+  position: relative;
+  width: 85%;
+  background: white;
+  padding: 12px 12px 8px;
+  box-shadow: 0 6px 18px rgba(138, 59, 85, 0.25);
+  transform: rotate(-3deg);
+}
+
+.polaroid:nth-of-type(even) { transform: rotate(3deg); }
+
+/* washi tape */
+.polaroid::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 35%;
+  width: 30%;
+  height: 24px;
+  background: rgba(244, 166, 189, 0.7);
+  transform: rotate(-4deg);
+}
+
+.polaroid img,
+.missing {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.missing {
+  display: grid;
+  place-items: center;
+  background: #ffe4ec;
+  font-size: 1.4rem;
+  padding: 12px;
+}
+
+.caption { font-size: 1.7rem; margin-top: 6px; }
+
+.letter { font-size: 1.8rem; line-height: 1.4; white-space: pre-line; }
+
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  font-size: 1.3rem;
+}
+
+.btn,
+.music {
+  font-family: inherit;
+  color: white;
+  background: #f07c9f;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.btn { font-size: 1.3rem; padding: 6px 18px; }
+.btn:disabled { opacity: 0.35; cursor: default; }
+
+.music {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  width: 48px;
+  height: 48px;
+  font-size: 1.5rem;
+}
+
+.music.paused { opacity: 0.5; }
+
+@keyframes pulse { 50% { transform: scale(1.08); } }
+@keyframes flip {
+  from { opacity: 0; transform: perspective(800px) rotateY(25deg); }
+  to { opacity: 1; transform: none; }
+}
+</style>
+    <title>🩷MWHEHEHEHEHEHEH🩷</title>
+  </head>
+  <body>
+    <audio id="song" src="germany-and-rome.mp3" loop preload="auto" autoplay></audio>
+
+    <!-- Cover: tapping it opens the book and makes sure the music plays -->
+    <button type="button" class="cover" id="cover">
+      <span class="bow">🎀</span>
+      <img class="cat-img" src="front.gif" alt="Picture of us together" />
+      <span class="title">HAPPY 5TH MONTHSARY BABYYYY!!!:33</span>
+      <span class="hint">tap to open our scrapbook ♡</span>
+    </button>
+
+    <main class="book" id="book" hidden>
+      <span class="bow">🎀</span>
+      <div class="page" id="page"></div>
+      <nav class="nav">
+        <button type="button" class="btn" id="prev">♡ back</button>
+        <span id="count"></span>
+        <button type="button" class="btn" id="next">next ♡</button>
+      </nav>
+    </main>
+
+    <button type="button" class="music" id="music" aria-label="Play or pause music">♫</button>
+
+    <script>
+// EDIT ME: your photos and captions. Add or remove lines as you like.
+const photos = [
+  { src: "slide1.gif", caption: "where it all started ♡" },
+  { src: "slide2.jpg", caption: "my favorite person" },
+  { src: "slide3.gif", caption: "us being cuties" },
+  { src: "slide4.jpg", caption: "take me back to this day" },
+  { src: "slide5.gif", caption: "5 months of you & me" },
+];
+
+// EDIT ME: the last page
+const letter = `Hi baby,
+
+HAIIHAIIZZZ BABYYYYYYY!!:333🌷
+HAPPY 5TH MONTHSARY TO UZZ!!!!!!
+!(^o^)!😻😻
+
+Thankyou for being with me for the past 5 months Babyyyy:3 I've noticed how much I changed ever since I met you. Even though its alresdy been 5 months, I still continue to grow, change, and learn alot from you:>
+
+I know things has been rough recently and we actually had a problem,,, But I'm glad that we still managed to fix it even though our relationship was on the verge of actually ending:) Im proud of you Babyyyy that you still offered to talk it out and fix our relationship:>
+And don't just say sorry okii Babyy? I will forgive you naman once maka bawi na you:)
+No pressure Babyyy. I know its not easy but as long as you're willing to, I know you can do it:>
+As long as you learned a lesson sa nangyare, everything will be alright:))
+I will always and forever Love you okii Babyy??
+Don't forget that😤😤
+
+Thankyou again Babyy for the time and efforts you've given me. For playing with me and talking to me:> I know its been 5 months and ulit ulit na,, but I REALLY REALLY REALLY LOVEEEE YOUU OKIII BABYYY?? MY LIFE AND POV IN LOVE HAS CHANGED EVER SINCE I MET YOU!!!!!!I learned Self respect because of you. I learned how not to tolerate and actually confront problems especially in our relationship:)
+
+I REALLY REALLY REALLY LOVEE YOUU MY BABYYYYYYY:33(◕‿◕✿)
+HAPPY 5TH MONTHSARY ULITT AND ADVANCED MARRY CHRISTMASSSSSS!!!
+
+!!!!!GERMANY AND ROME!!!!!
+
+I love you 🩷`;
+
+const $ = (id) => document.getElementById(id);
+const song = $("song");
+const page = $("page");
+let current = 0;
+const total = photos.length + 1; // photos + letter
+
+function render() {
+  page.replaceChildren();
+
+  if (current < photos.length) {
+    const { src, caption } = photos[current];
+    const card = document.createElement("figure");
+    card.className = "polaroid";
+
+    const img = document.createElement("img");
+    img.alt = caption;
+    img.onerror = () => {
+      const box = document.createElement("div");
+      box.className = "missing";
+      box.textContent = `add your picture as ${src}`;
+      img.replaceWith(box);
+    };
+    img.src = src;
+
+    const text = document.createElement("figcaption");
+    text.className = "caption";
+    text.textContent = caption;
+
+    card.append(img, text);
+    page.append(card);
+  } else {
+    const text = document.createElement("p");
+    text.className = "letter";
+    text.textContent = letter;
+    page.append(text);
+  }
+
+  // restart the page-flip animation
+  page.style.animation = "none";
+  void page.offsetWidth;
+  page.style.animation = "";
+
+  $("count").textContent = `${current + 1} / ${total}`;
+  $("prev").disabled = current === 0;
+  $("next").disabled = current === total - 1;
+}
+
+// Try to play right away. Most browsers block this until the first tap.
+const play = () => song.play().catch(() => {});
+play();
+
+const showState = () => $("music").classList.toggle("paused", song.paused);
+song.addEventListener("play", showState);
+song.addEventListener("pause", showState);
+showState();
+
+$("cover").addEventListener("click", () => {
+  play();
+  $("cover").hidden = true;
+  $("book").hidden = false;
+  render();
+});
+
+$("music").addEventListener("click", () => (song.paused ? play() : song.pause()));
+$("prev").addEventListener("click", () => { current--; render(); });
+$("next").addEventListener("click", () => { current++; render(); });
+</script>
+  </body>
+</html>
